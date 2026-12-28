@@ -1,0 +1,5 @@
+# Needs Python 3.10 or newer
+pyyaml>=6.0         # read and write the YAML file
+python-docx>=1.1    # read Word input
+pdfplumber>=0.11    # read PDF input
+pytest>=8.0         # run the tests

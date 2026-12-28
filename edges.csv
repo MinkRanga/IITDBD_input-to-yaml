@@ -1,0 +1,11 @@
+from,to
+motor,shaft
+motor,de_bearing
+motor,fe_bearing
+motor,frame
+shaft,de_bearing
+shaft,fe_bearing
+de_bearing,frame
+fe_bearing,frame
+frame,de_accel
+frame,fe_accel

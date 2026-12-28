@@ -1,0 +1,8 @@
+tag,class,name,id,source,confidence,power_kw,speed_rpm,designation,n_balls,ball_d_mm,pitch_d_mm,contact_deg,inner_d_mm,outer_d_mm,width_mm,measures,location,sample_rate_hz,data_key,notes
+motor,Motor,"Reliance Electric motor, 2 hp",unknown,CWRU home page,0.9,1.491,,,,,,,,,,,,,,Power is 2 hp x 0.7457
+shaft,Shaft,Motor shaft,unknown,CWRU Apparatus & Procedures page,0.9,,1772,,,,,,,,,,,,,Speed is nominal at 1 hp; each data file has its own speed
+de_bearing,Bearing,Drive-end bearing,SKF 6205-2RS JEM,CWRU Bearing Information page,1.0,,,6205,9,7.94004,39.0398,0,25.00122,51.99888,15.00124,,,,,Ball count is worked out from CWRU's multipliers (5.4152 + 3.5848); contact angle is assumed
+fe_bearing,Bearing,Fan-end bearing,SKF 6203-2RS JEM,CWRU Bearing Information page,1.0,,,6203,8,6.74624,28.4988,0,17.00022,39.99992,11.99896,,,,,Ball count is worked out from CWRU's multipliers (4.9469 + 3.0530); contact angle is assumed
+frame,Frame,Motor frame (CWRU calls it the motor housing),unknown,CWRU Apparatus & Procedures page,0.9,,,,,,,,,,,,,,,
+de_accel,Sensor,Drive-end accelerometer,unknown,CWRU Apparatus & Procedures page,0.9,,,,,,,,,,,vibration,"motor housing, drive end, 12 o'clock",48000,DE_time,
+fe_accel,Sensor,Fan-end accelerometer,unknown,CWRU Apparatus & Procedures page,0.9,,,,,,,,,,,vibration,"motor housing, fan end, 12 o'clock",48000,FE_time,

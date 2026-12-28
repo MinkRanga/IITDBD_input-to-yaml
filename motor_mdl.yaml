@@ -1,0 +1,104 @@
+# MDL of the CWRU bearing test motor: 7 nodes, 10 edges.
+#
+# id          model number, or "unknown" where CWRU does not publish one
+# tag         unique name of the node, used by the edges
+# confidence  our own scale:
+#               1.0  CWRU names the part and gives its model number
+#               0.9  CWRU names the part but gives no model number
+#
+# A field that is left out is not known.
+# CWRU pages: https://engineering.case.edu/bearingdatacenter
+#   /apparatus-and-procedures   and   /bearing-information
+
+name: CWRU test motor
+
+nodes:
+  - tag: motor
+    class: Motor
+    name: Reliance Electric motor, 2 hp
+    id: unknown
+    power_kw: 1.491            # 2 hp x 0.7457
+    source: CWRU home page
+    confidence: 0.9
+
+  - tag: shaft
+    class: Shaft
+    name: Motor shaft
+    id: unknown
+    speed_rpm: 1772            # nominal at 1 hp (Kaggle page); each data file has its own speed
+    source: CWRU Apparatus & Procedures page
+    confidence: 0.9
+
+  - tag: de_bearing
+    class: Bearing
+    name: Drive-end bearing
+    id: SKF 6205-2RS JEM
+    designation: "6205"
+    n_balls: 9                 # not stated by CWRU; inner + outer multipliers = 5.4152 + 3.5848 = 9
+    ball_d_mm: 7.94004         # 0.3126 in
+    pitch_d_mm: 39.0398        # 1.537 in
+    contact_deg: 0             # assumed, as in the sample; it reproduces CWRU's multipliers
+    inner_d_mm: 25.00122       # 0.9843 in
+    outer_d_mm: 51.99888       # 2.0472 in
+    width_mm: 15.00124         # 0.5906 in
+    source: CWRU Bearing Information page
+    confidence: 1.0
+
+  - tag: fe_bearing
+    class: Bearing
+    name: Fan-end bearing
+    id: SKF 6203-2RS JEM
+    designation: "6203"
+    n_balls: 8                 # not stated by CWRU; inner + outer multipliers = 4.9469 + 3.0530 = 8
+    ball_d_mm: 6.74624         # 0.2656 in
+    pitch_d_mm: 28.4988        # 1.122 in
+    contact_deg: 0             # assumed, as for the drive-end bearing
+    inner_d_mm: 17.00022       # 0.6693 in
+    outer_d_mm: 39.99992       # 1.5748 in
+    width_mm: 11.99896         # 0.4724 in
+    source: CWRU Bearing Information page
+    confidence: 1.0
+
+  - tag: frame
+    class: Frame
+    name: Motor frame (CWRU calls it the motor housing)
+    id: unknown
+    source: CWRU Apparatus & Procedures page
+    confidence: 0.9
+
+  - tag: de_accel
+    class: Sensor
+    name: Drive-end accelerometer
+    id: unknown
+    measures: vibration
+    location: motor housing, drive end, 12 o'clock
+    sample_rate_hz: 48000
+    data_key: DE_time
+    source: CWRU Apparatus & Procedures page
+    confidence: 0.9
+
+  - tag: fe_accel
+    class: Sensor
+    name: Fan-end accelerometer
+    id: unknown
+    measures: vibration
+    location: motor housing, fan end, 12 o'clock
+    sample_rate_hz: 48000
+    data_key: FE_time
+    source: CWRU Apparatus & Procedures page
+    confidence: 0.9
+
+# Edges have no names yet. Their functions are defined in Phase 4.
+edges:
+  # the motor and its own parts
+  - {from: motor, to: shaft}
+  - {from: motor, to: de_bearing}
+  - {from: motor, to: fe_bearing}
+  - {from: motor, to: frame}
+  # the path from the shaft to the sensors
+  - {from: shaft, to: de_bearing}
+  - {from: shaft, to: fe_bearing}
+  - {from: de_bearing, to: frame}
+  - {from: fe_bearing, to: frame}
+  - {from: frame, to: de_accel}
+  - {from: frame, to: fe_accel}
