@@ -125,18 +125,6 @@ This is our own rating of the evidence, not a probability.
 | `requirements.txt` | Python packages needed |
 | `Motor MDL Nodes and Evidence.pdf` | Why each node was chosen, with sources |
 
-## Status
-
-| Phase | Work | Status |
-|---|---|---|
-| 1. Nodes | Identify the motor's parts, with proof | Done |
-| 2. Language | Python for the library, YAML for the MDL | Done |
-| 3. Library | Part classes, motor data and loader | Done |
-| 4. Functions | Name each edge and define its equation | Next |
-| 5. Validation | Compare the results with measured vibration | To do |
-
-The edges have no functions yet, so the model does not calculate anything at this stage.
-
 ## Assumptions
 
 - CWRU's bearing page does not state the number of balls. We worked out 9 (drive end) and 8 (fan end) from its fault-frequency multipliers.
