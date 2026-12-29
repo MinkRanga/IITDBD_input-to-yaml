@@ -1,2 +1,20 @@
+# Python cache
 __pycache__/
+*.py[cod]
+*$py.class
+
+# Testing
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Temporary files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db

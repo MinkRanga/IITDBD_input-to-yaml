@@ -1,141 +1,284 @@
-# Motor MDL
+# IITDBD Input-to-YAML: Machine Description Library
 
-A model of an electric motor as a graph. Each machine part is a **node**, and each connection between two parts is an **edge**.
+A Python-based tool for converting machine documentation into structured YAML descriptions using a Machine Description Library (MDL).
 
-The motor is the 2 hp Reliance Electric motor from the [Case Western Reserve University (CWRU) bearing test rig](https://engineering.case.edu/bearingdatacenter). This version covers the motor only. The rest of the rig will be added later.
+The project represents a machine as a graph, where individual machine components are represented as **nodes** and their physical connections as **edges**.
 
-## How it works
+It supports multiple input formats (CSV, DOCX and PDF) and validates the generated machine descriptions using a library of predefined component classes.
 
+## 1. Project Overview
+
+The objective is to develop a reusable pipeline that converts machine information from different documentation formats into a standardized YAML-based Machine Description Language (MDL).
+
+### How It Works
+
+```text
+ CSV / DOCX / PDF
+        |
+        v
+  generate_yaml.py
+  (Input extraction
+   and validation)
+        |
+        v
+    YAML Output
+        |
+        v
+   mdl_library.py
+  (Component classes
+   and validation)
+        |
+        v
+  Machine Description
+       (MDL)
 ```
-CSV / Word / PDF  ->  generate_yaml.py  ->  YAML  ->  mdl_library.py  ->  MDL
-   (your input)       (convert, check)     (data)     (part types)      (model)
+
+- **generate_yaml.py:** Extracts machine information from supported input formats and generates YAML.
+- **mdl_library.py:** Defines machine component classes, validates machine descriptions and loads YAML files.
+- **YAML:** Stores machine components, their properties and their connections.
+
+## 2. Datasets
+
+Two datasets are currently used to test the pipeline.
+
+### A. Case Western Reserve University (CWRU)
+
+Source: [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter)
+
+The CWRU bearing test rig is used to develop and test the initial motor MDL.
+
+The current model contains:
+
+| Component | Class |
+|---|---|
+| Motor | Motor |
+| Shaft | Shaft |
+| Drive-end bearing | Bearing |
+| Fan-end bearing | Bearing |
+| Frame | Frame |
+| Drive-end accelerometer | Sensor |
+| Fan-end accelerometer | Sensor |
+
+**Model structure:** 7 nodes and 10 edges.
+
+The model includes the motor, shaft, bearings, frame and accelerometers.
+
+### B. Paderborn University (PU)
+
+Source: [Paderborn University Bearing Dataset](https://mb.uni-paderborn.de/kat/forschung/datacenter/bearing-datacenter)
+
+The Paderborn bearing dataset is used as an alternative machine configuration to test whether the MDL pipeline can handle a different machine structure.
+
+The current test model contains:
+
+| Component | Class |
+|---|---|
+| Drive motor | Motor |
+| Drive shaft | Shaft |
+| Test bearing (FAG example) | Bearing |
+| Bearing test module | Frame |
+| Housing accelerometer | Sensor |
+
+**Model structure:** 5 nodes and 4 edges.
+
+The model uses the FAG 6203 bearing example and the documented test-rig configuration.
+
+The model describes the machine structure, not the vibration recordings themselves.
+
+## 3. Supported Input Formats
+
+The converter currently supports:
+
+| Format | Input |
+|---|---|
+| CSV | Separate nodes and edges tables |
+| DOCX | Word document containing structured tables |
+| PDF | PDF document containing structured tables |
+
+The three formats were tested using the Paderborn machine description.
+
+All three generated YAML files were compared and found to contain identical data.
+
+**Note:** PDF and Word extraction currently relies on structured tables. Ordinary unstructured text and scanned documents are not supported.
+
+## 4. Project Structure
+
+```text
+IITDBD_input-to-yaml/
+│
+├── datasets/
+│   ├── cwru/
+│   │   ├── nodes.csv
+│   │   ├── edges.csv
+│   │   ├── motor_input.docx
+│   │   ├── motor_input.pdf
+│   │   └── motor_mdl.yaml
+│   │
+│   └── paderborn/
+│       ├── pu_nodes.csv
+│       ├── pu_edges.csv
+│       ├── paderborn_input.docx
+│       ├── paderborn_input.pdf
+│       └── paderborn_mdl.yaml
+│
+├── docs/
+│
+├── outputs/
+│   ├── paderborn_from_csv.yaml
+│   ├── paderborn_from_docx.yaml
+│   └── paderborn_from_pdf.yaml
+│
+├── tests/
+│   ├── test_mdl.py
+│   ├── test_generate_yaml.py
+│   └── test_paderborn.py
+│
+├── generate_yaml.py
+├── mdl_library.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-- The **library** defines the types of parts, such as what a bearing is.
-- The **YAML file** describes one machine: which parts it has and how they connect.
+## 5. Installation
 
-## The motor
+Requirements: Python 3.10 or newer.
 
-```mermaid
-graph TD
-    motor -.-> shaft
-    motor -.-> de_bearing
-    motor -.-> fe_bearing
-    motor -.-> frame
-    shaft --> de_bearing
-    shaft --> fe_bearing
-    de_bearing --> frame
-    fe_bearing --> frame
-    frame --> de_accel
-    frame --> fe_accel
-```
+Install the required dependencies:
 
-Dashed edges link the motor to its own parts.
-
-| Tag | Part | Class | Model number |
-|---|---|---|---|
-| `motor` | Reliance Electric motor, 2 hp | Motor | Unknown |
-| `shaft` | Motor shaft | Shaft | Unknown |
-| `de_bearing` | Drive-end bearing | Bearing | SKF 6205-2RS JEM |
-| `fe_bearing` | Fan-end bearing | Bearing | SKF 6203-2RS JEM |
-| `frame` | Motor frame (housing) | Frame | Unknown |
-| `de_accel` | Drive-end accelerometer | Sensor | Unknown |
-| `fe_accel` | Fan-end accelerometer | Sensor | Unknown |
-
-"Unknown" means we found no published model number. The proof for each node is in `Motor MDL Nodes and Evidence.pdf`.
-
-## Setup
-
-Needs Python 3.10 or newer.
-
-```
+```bash
 python -m pip install -r requirements.txt
 ```
 
-## Use
+## 6. Running the Converter
 
-Show the motor MDL:
+Run commands from the project root directory.
 
-```
-python mdl_library.py
-```
+### CSV Input
 
-Make a YAML file from your own tables. The last argument, the machine name, is optional:
-
-```
-python generate_yaml.py nodes.csv edges.csv my_motor.yaml "My motor"
+```bash
+python generate_yaml.py datasets/paderborn/pu_nodes.csv datasets/paderborn/pu_edges.csv outputs/paderborn_from_csv.yaml "Paderborn bearing test rig"
 ```
 
-If the output file already exists, it is replaced. If the input has a mistake, the program reports it and writes nothing.
+### DOCX Input
 
-Use the MDL in Python:
+```bash
+python generate_yaml.py datasets/paderborn/paderborn_input.docx outputs/paderborn_from_docx.yaml "Paderborn bearing test rig"
+```
+
+### PDF Input
+
+```bash
+python generate_yaml.py datasets/paderborn/paderborn_input.pdf outputs/paderborn_from_pdf.yaml "Paderborn bearing test rig"
+```
+
+The generated YAML files can be loaded using:
 
 ```python
 from mdl_library import load_mdl
 
-mdl = load_mdl("motor_mdl.yaml")
-print(mdl["de_bearing"].id)             # SKF 6205-2RS JEM
-print(mdl["de_bearing"].connections())  # ['motor', 'shaft', 'frame']
+mdl = load_mdl("outputs/paderborn_from_csv.yaml")
+
+print(mdl.summary())
 ```
 
-Run the tests:
+## 7. Input Data Structure
 
+### Nodes Table
+
+Each row represents one machine component.
+
+| Column | Description |
+|---|---|
+| tag | Unique component identifier |
+| class | Component type |
+| name | Component name |
+| id | Model number or identifier |
+| source | Information source |
+| confidence | Confidence score between 0 and 1 |
+
+Additional properties can describe component-specific information, such as:
+
+- Motor power and speed.
+- Bearing dimensions and ball count.
+- Shaft rotational speed.
+- Sensor measurement type and sampling frequency.
+
+Unknown values are left empty rather than assumed.
+
+### Edges Table
+
+The edges table defines physical connections between components.
+
+It contains two columns:
+
+- `from`: Starting component.
+- `to`: Connected component.
+
+Each connection references the tags defined in the nodes table.
+
+## 8. Testing and Validation
+
+The project uses pytest for automated testing.
+
+Run all tests:
+
+```bash
+python -m pytest -v
 ```
-python -m pytest
-```
 
-## Input format
+### Current Test Results
 
-**Nodes:** one row per node. These columns are required:
+**37 automated tests passed.**
 
-| Column | Meaning |
-|---|---|
-| `tag` | Unique name of the node |
-| `class` | `Motor`, `Shaft`, `Bearing`, `Frame` or `Sensor` |
-| `id` | Model number, or `unknown` |
-| `source` | Where the information comes from |
-| `confidence` | 0 to 1 (see below) |
+The tests cover:
 
-Other columns, such as `ball_d_mm` or `speed_rpm`, are optional. Leave a cell empty if the value is not known. A `notes` column is allowed but is not copied to the YAML file. Lengths are in mm, speed in rpm and power in kW.
+- Machine component classes and properties.
+- YAML loading and validation.
+- Component connections and graph structure.
+- CSV, DOCX and PDF input processing.
+- Invalid inputs and error handling.
+- Paderborn bearing fault-frequency calculations.
+- Adding new machine components through YAML.
 
-**Edges:** two columns, `from` and `to`, holding node tags.
+### Input Format Consistency
 
-Word (`.docx`) and PDF files also work if they contain these tables. Ordinary text and scanned pages are not read.
+The Paderborn dataset was processed independently using CSV, DOCX and PDF inputs.
 
-A new type of part, such as a dynamometer, needs a new class in `mdl_library.py` first.
+All three generated YAML files were compared.
 
-### Confidence
+**Result: All three outputs were identical.**
 
-This is our own rating of the evidence, not a probability.
+Each output contained 5 nodes and 4 edges.
 
-| Value | Meaning |
-|---|---|
-| 1.0 | CWRU names the part and gives its model number |
-| 0.9 | CWRU names the part but gives no model number |
+### Paderborn Bearing Validation
 
-## Files
+A separate test checks the calculated bearing fault frequencies using the documented bearing geometry and a shaft speed of 1500 rpm.
 
-| File | Purpose |
-|---|---|
-| `mdl_library.py` | The part classes and the YAML loader |
-| `motor_mdl.yaml` | The motor: 7 nodes and 10 edges |
-| `generate_yaml.py` | Makes a YAML file from CSV, Word or PDF tables |
-| `nodes.csv`, `edges.csv` | The motor's data as tables |
-| `motor_input.docx`, `motor_input.pdf` | The same tables as Word and PDF examples |
-| `test_mdl.py` | Tests for the library and the motor data |
-| `test_generate_yaml.py` | Tests for the converter |
-| `requirements.txt` | Python packages needed |
-| `Motor MDL Nodes and Evidence.pdf` | Why each node was chosen, with sources |
+This validates the structural model's bearing parameters against the selected reference frequency values. It does not validate actual vibration recordings.
 
-## Assumptions
+## 9. Current Limitations
 
-- CWRU's bearing page does not state the number of balls. We worked out 9 (drive end) and 8 (fan end) from its fault-frequency multipliers.
-- The bearing contact angle is assumed to be 0 degrees.
-- The shaft speed of 1772 rpm is the nominal value at 1 hp. Each recording has its own speed.
+- Only five component classes are currently implemented: Motor, Shaft, Bearing, Frame and Sensor.
+- New component types require additional class definitions in `mdl_library.py`.
+- PDF and DOCX processing requires structured tables.
+- Scanned documents and arbitrary unstructured text are not currently supported.
+- The current implementation describes machine structure and connections; it does not process vibration signal files such as `.mat` or CSV recordings.
+- Dataset-specific properties and component configurations require appropriate documentation and validation.
 
-## Sources
+## 10. Future Work
 
-- [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter)
-- [Apparatus and procedures](https://engineering.case.edu/bearingdatacenter/apparatus-and-procedures)
-- [Bearing information](https://engineering.case.edu/bearingdatacenter/bearing-information)
-- [Dataset on Kaggle](https://www.kaggle.com/datasets/brjapon/cwru-bearing-datasets)
+- Extend the component library to support additional machine parts.
+- Test the converter on more machine configurations and datasets.
+- Improve extraction from unstructured technical documentation.
+- Integrate vibration signal processing and analysis.
+- Explore automated extraction of machine components and relationships from technical documents.
+- Improve validation using additional documented machine configurations.
+
+## 11. References
+
+1. [CWRU Bearing Data Center](https://engineering.case.edu/bearingdatacenter)
+2. [CWRU Apparatus and Procedures](https://engineering.case.edu/bearingdatacenter/apparatus-and-procedures)
+3. [CWRU Bearing Information](https://engineering.case.edu/bearingdatacenter/bearing-information)
+4. [Paderborn University Bearing Dataset](https://mb.uni-paderborn.de/kat/forschung/datacenter/bearing-datacenter)
+5. Lessmeier et al. (2016), Paderborn University bearing dataset documentation.

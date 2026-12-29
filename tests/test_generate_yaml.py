@@ -11,8 +11,11 @@ import yaml
 from generate_yaml import generate, main
 from mdl_library import MDLError
 
-HERE = Path(__file__).parent
-NODES, EDGES = HERE / "nodes.csv", HERE / "edges.csv"
+ROOT = Path(__file__).resolve().parent.parent
+CWRU = ROOT / "datasets" / "cwru"
+
+NODES = CWRU / "nodes.csv"
+EDGES = CWRU / "edges.csv"
 
 
 def data(path):
@@ -21,12 +24,12 @@ def data(path):
 
 @pytest.mark.parametrize("inputs", [
     [NODES, EDGES],
-    [HERE / "motor_input.docx"],
-    [HERE / "motor_input.pdf"],
+    [CWRU / "motor_input.docx"],
+    [CWRU / "motor_input.pdf"],
 ], ids=["csv", "word", "pdf"])
 def test_every_format_gives_the_same_motor(tmp_path, inputs):
     generate(inputs, tmp_path / "out.yaml", "CWRU test motor")
-    assert data(tmp_path / "out.yaml") == data(HERE / "motor_mdl.yaml")
+    assert data(tmp_path / "out.yaml") == data(CWRU / "motor_mdl.yaml")
 
 
 @pytest.mark.parametrize("old, new, message", [

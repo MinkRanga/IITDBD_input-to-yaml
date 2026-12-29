@@ -6,7 +6,10 @@ from mdl_library import load_mdl
 
 
 def test_paderborn_fault_frequencies():
-    mdl = load_mdl(Path(__file__).with_name("paderborn_mdl.yaml"))
+    mdl = load_mdl(
+        Path(__file__).resolve().parent.parent
+        / "datasets" / "paderborn" / "paderborn_mdl.yaml"
+    )
 
     bearing = mdl["bearing"]
     shaft = mdl["shaft"]

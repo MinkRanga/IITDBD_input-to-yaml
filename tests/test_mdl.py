@@ -7,7 +7,8 @@ import yaml
 
 from mdl_library import Bearing, Frame, MDLError, Motor, Sensor, Shaft, load_mdl
 
-MOTOR = Path(__file__).with_name("motor_mdl.yaml")
+ROOT = Path(__file__).resolve().parent.parent
+MOTOR = ROOT / "datasets" / "cwru" / "motor_mdl.yaml"
 
 
 @pytest.fixture

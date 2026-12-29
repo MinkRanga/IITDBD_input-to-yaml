@@ -1,5 +1,0 @@
-from,to
-motor,shaft
-shaft,bearing
-bearing,frame
-frame,accel

@@ -1,6 +1,0 @@
-tag,class,name,id,source,confidence,power_kw,poles,speed_rpm,designation,n_balls,ball_d_mm,pitch_d_mm,contact_deg,inner_d_mm,outer_d_mm,width_mm,measures,location,sample_rate_hz,notes
-motor,Motor,Drive motor (PMSM),Hanning SD4CDu8S-009,Lessmeier et al. 2016,1.0,0.425,8,,,,,,,,,,,,,4 pole pairs
-shaft,Shaft,Drive train shaft,unknown,Lessmeier et al. 2016,0.9,,,1500,,,,,,,,,,,,Basic setting; one other setting uses 900 rpm
-bearing,Bearing,Test bearing (FAG example),FAG 6203,Lessmeier et al. 2016 Table 1,1.0,,,,6203,8,6.75,28.55,0,17,40,12,,,,"Geometry is for the FAG bearing; bore, outer diameter and width are the standard 6203 size"
-frame,Frame,Rolling bearing test module,unknown,Lessmeier et al. 2016,0.9,,,,,,,,,,,,,,,
-accel,Sensor,Housing accelerometer,PCB 336C04,Lessmeier et al. 2016,1.0,,,,,,,,,,,,vibration,"adapter on top of bearing module",64000,
