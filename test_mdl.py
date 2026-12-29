@@ -70,6 +70,11 @@ def test_ball_count_matches_cwru_multipliers(mdl, tag, inner, outer):
     (lambda d: d["nodes"][2].update({"bal_d_mm": 8}), "no field bal_d_mm"),
     (lambda d: d["nodes"][2].update({"ball_d_mm": -8}), "positive number"),
     (lambda d: d["nodes"][2].update({"ball_d_mm": 50}), "smaller than pitch"),
+    (lambda d: d["nodes"][2].update({"ball_d_mm": float("nan")}), "positive number"),
+    (lambda d: d["nodes"][2].update({"n_balls": 9.5}), "whole number"),
+    (lambda d: d["nodes"][2].update({"contact_deg": "zero"}), "must be a number"),
+    (lambda d: d["nodes"][1].update({"class": ["Shaft"]}), "unknown class"),
+    (lambda d: d["edges"].append({"from": "shaft", "to": ["frame"]}), "no node"),
     (lambda d: d["nodes"][0].update({"confidence": 1.5}), "between 0 and 1"),
     (lambda d: d["nodes"][0].pop("source"), "missing source"),
     (lambda d: d["nodes"][3].update({"tag": "de_bearing"}), "used twice"),
@@ -80,6 +85,13 @@ def test_ball_count_matches_cwru_multipliers(mdl, tag, inner, outer):
 def test_mistakes_are_caught(tmp_path, change, message):
     with pytest.raises(MDLError, match=message):
         load_changed(tmp_path, change)
+
+
+def test_broken_yaml_is_reported(tmp_path):
+    path = tmp_path / "broken.yaml"
+    path.write_text("nodes: [", encoding="utf-8")
+    with pytest.raises(MDLError, match="not valid YAML"):
+        load_mdl(path)
 
 
 def test_new_node_needs_only_yaml(tmp_path):

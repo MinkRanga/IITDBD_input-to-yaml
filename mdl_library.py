@@ -15,6 +15,7 @@ Conventions
 - Edges have no function yet. Their names and equations come in Phase 4.
 """
 
+import math
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
@@ -52,6 +53,10 @@ class Component:
             if f.name.endswith(("_mm", "_kg", "_kw", "_rpm", "_hz")) or f.name in ("n_balls", "poles"):
                 if value is not None and (not _is_number(value) or value <= 0):
                     raise MDLError(f"{self.tag}: '{f.name}' must be a positive number")
+            if f.type == int | None and value is not None and value != int(value):
+                raise MDLError(f"{self.tag}: '{f.name}' must be a whole number")
+            if f.type == float | None and value is not None and not _is_number(value):
+                raise MDLError(f"{self.tag}: '{f.name}' must be a number")
 
     def connections(self):
         """Tags of all nodes joined to this one, in either direction."""
@@ -146,8 +151,11 @@ class MDL:
 
 def load_mdl(path):
     """Read a YAML file, check it, and return the MDL."""
-    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict) or not data.get("nodes"):
+    try:
+        data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    except yaml.YAMLError as error:
+        raise MDLError(f"the file is not valid YAML: {error}") from error
+    if not isinstance(data, dict) or not data.get("nodes") or not isinstance(data["nodes"], list):
         raise MDLError("the file has no 'nodes' list")
 
     nodes = {}
@@ -163,7 +171,7 @@ def load_mdl(path):
             raise MDLError(f"an edge needs exactly 'from' and 'to': {entry}")
         pair = (entry["from"], entry["to"])
         for tag in pair:
-            if tag not in nodes:
+            if not isinstance(tag, str) or tag not in nodes:
                 raise MDLError(f"edge {pair[0]} -> {pair[1]}: there is no node '{tag}'")
         if pair[0] == pair[1]:
             raise MDLError(f"node '{pair[0]}' is joined to itself")
@@ -183,7 +191,7 @@ def _build_node(entry):
     values = dict(entry)
     label = values.get("tag", "a node with no tag")
     class_name = values.pop("class", None)
-    if class_name not in CLASSES:
+    if not isinstance(class_name, str) or class_name not in CLASSES:
         raise MDLError(f"{label}: unknown class '{class_name}'. Use one of {', '.join(CLASSES)}")
     cls = CLASSES[class_name]
     allowed = {f.name for f in fields(cls)} - {"edges"}
@@ -197,7 +205,8 @@ def _build_node(entry):
 
 
 def _is_number(value):
-    return isinstance(value, (int, float)) and not isinstance(value, bool)
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value))
 
 
 if __name__ == "__main__":

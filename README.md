@@ -96,7 +96,7 @@ python -m pytest
 | `source` | Where the information comes from |
 | `confidence` | 0 to 1 (see below) |
 
-Other columns, such as `ball_d_mm` or `speed_rpm`, are optional. Leave a cell empty if the value is not known. Lengths are in mm, speed in rpm and power in kW.
+Other columns, such as `ball_d_mm` or `speed_rpm`, are optional. Leave a cell empty if the value is not known. A `notes` column is allowed but is not copied to the YAML file. Lengths are in mm, speed in rpm and power in kW.
 
 **Edges:** two columns, `from` and `to`, holding node tags.
 
@@ -121,7 +121,9 @@ This is our own rating of the evidence, not a probability.
 | `motor_mdl.yaml` | The motor: 7 nodes and 10 edges |
 | `generate_yaml.py` | Makes a YAML file from CSV, Word or PDF tables |
 | `nodes.csv`, `edges.csv` | The motor's data as tables |
+| `motor_input.docx`, `motor_input.pdf` | The same tables as Word and PDF examples |
 | `test_mdl.py` | Tests for the library and the motor data |
+| `test_generate_yaml.py` | Tests for the converter |
 | `requirements.txt` | Python packages needed |
 | `Motor MDL Nodes and Evidence.pdf` | Why each node was chosen, with sources |
 
