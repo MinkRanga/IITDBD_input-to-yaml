@@ -1,0 +1,57 @@
+# Made by generate_yaml.py. A field that is left out is not known.
+
+name: Paderborn bearing test rig
+nodes:
+- tag: motor
+  class: Motor
+  name: Drive motor (PMSM)
+  id: Hanning SD4CDu8S-009
+  source: Lessmeier et al. 2016
+  confidence: 1
+  power_kw: 0.425
+  poles: 8
+- tag: shaft
+  class: Shaft
+  name: Drive train shaft
+  id: unknown
+  source: Lessmeier et al. 2016
+  confidence: 0.9
+  speed_rpm: 1500
+- tag: bearing
+  class: Bearing
+  name: Test bearing (FAG example)
+  id: FAG 6203
+  source: Lessmeier et al. 2016 Table 1
+  confidence: 1
+  designation: '6203'
+  n_balls: 8
+  ball_d_mm: 6.75
+  pitch_d_mm: 28.55
+  contact_deg: 0
+  inner_d_mm: 17
+  outer_d_mm: 40
+  width_mm: 12
+- tag: frame
+  class: Frame
+  name: Rolling bearing test module
+  id: unknown
+  source: Lessmeier et al. 2016
+  confidence: 0.9
+- tag: accel
+  class: Sensor
+  name: Housing accelerometer
+  id: PCB 336C04
+  source: Lessmeier et al. 2016
+  confidence: 1
+  measures: vibration
+  location: adapter on top of bearing module
+  sample_rate_hz: 64000
+edges:
+- from: motor
+  to: shaft
+- from: shaft
+  to: bearing
+- from: bearing
+  to: frame
+- from: frame
+  to: accel

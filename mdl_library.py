@@ -142,10 +142,16 @@ class MDL:
 
     def summary(self):
         lines = [f"{self.name}: {len(self.nodes)} nodes, {len(self.edges)} edges", ""]
-        lines.append(f"{'tag':<12}{'class':<10}{'id (model number)':<20}{'conf.':<7}connected to")
+        w = max([18] + [len(str(n.id)) for n in self.nodes.values()]) + 2
+
+        lines.append(f"{'tag':<12}{'class':<10}{'id (model number)':<{w}}{'conf.':<7}connected to")
+
         for n in self.nodes.values():
-            lines.append(f"{n.tag:<12}{type(n).__name__:<10}{n.id:<20}{n.confidence:<7}"
-                         f"{', '.join(n.connections())}")
+            lines.append(
+                f"{n.tag:<12}{type(n).__name__:<10}{n.id:<{w}}{n.confidence:<7}"
+                f"{', '.join(n.connections())}"
+            )
+
         return "\n".join(lines)
 
 

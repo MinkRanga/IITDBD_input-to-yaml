@@ -1,0 +1,30 @@
+PADERBORN FORMAT TEST FILES
+
+Files:
+- pu_nodes.csv and pu_edges.csv: CSV input pair
+- paderborn_input.docx: Word document containing Nodes and Edges tables
+- paderborn_input.pdf: PDF containing the same two tables
+
+Run from the repository root in VS Code:
+
+1) CSV:
+python generate_yaml.py pu_nodes.csv pu_edges.csv paderborn_from_csv.yaml "Paderborn bearing test rig"
+
+2) Word:
+python generate_yaml.py paderborn_input.docx paderborn_from_docx.yaml "Paderborn bearing test rig"
+
+3) PDF:
+python generate_yaml.py paderborn_input.pdf paderborn_from_pdf.yaml "Paderborn bearing test rig"
+
+Then load each:
+python -c "from mdl_library import load_mdl; print(load_mdl('paderborn_from_csv.yaml').summary())"
+python -c "from mdl_library import load_mdl; print(load_mdl('paderborn_from_docx.yaml').summary())"
+python -c "from mdl_library import load_mdl; print(load_mdl('paderborn_from_pdf.yaml').summary())"
+
+Compare the three generated YAML files. They should contain the same nodes, properties, and edges.
+
+Important:
+- The converter reads tables, not arbitrary prose.
+- DOCX and PDF must contain clearly structured tables with the required headers.
+- The PDF reader uses text/table extraction; scanned image-only PDFs will not work.
+- Check all extracted values against the original dataset source.
