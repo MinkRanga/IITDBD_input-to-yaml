@@ -257,6 +257,12 @@ A separate test checks the calculated bearing fault frequencies using the docume
 
 This validates the structural model's bearing parameters against the selected reference frequency values. It does not validate actual vibration recordings.
 
+### AI4I 2020 Dataset
+
+The AI4I 2020 Predictive Maintenance Dataset was examined as an additional test dataset. It contains 10,000 observations with operating parameters such as air temperature, process temperature, rotational speed, torque, and tool wear, along with machine failure labels.
+
+Unlike CWRU and Paderborn, AI4I does not provide an explicit machine-component graph or physical connection information. Therefore, it is not directly compatible with the current structural MDL converter. It is considered a potential future input for extending MDL to represent operational and condition-monitoring data.
+
 ## 9. Current Limitations
 
 - Only five component classes are currently implemented: Motor, Shaft, Bearing, Frame and Sensor.
